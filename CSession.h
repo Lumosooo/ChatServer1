@@ -24,6 +24,7 @@ public:
     void AsyncReadBody(int total_len);
     void Close();
     void Send(char* msg, short max_length, short msgid);
+    void Send(std::string msg, short msgid);
 
 private:
     void AsyncReadFull(std::size_t maxLength, std::function<void(const boost::system::error_code&, std::size_t)> handler);

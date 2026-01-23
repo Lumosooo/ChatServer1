@@ -62,7 +62,7 @@ void CSession::AsyncReadHead(int toatl_len)
                 }
 
                 _recv_head_node->Clear();// 清空之前的头部数据
-                memcpy(_recv_head_node->_data, _data, bytes_transfered); //将 _data中的前 bytes_transfered个字节复制到 _recv_head_node->_data中
+                memcpy(_recv_head_node->_data, _data, bytes_transfered); //将_data中的前 bytes_transfered个字节复制到 _recv_head_node->_data中
 
                 //获取头部ID数据
                 short msg_id = 0;
@@ -70,7 +70,9 @@ void CSession::AsyncReadHead(int toatl_len)
                 //网络字节序转化为本地字节序  大端转小端
                 msg_id = boost::asio::detail::socket_ops::network_to_host_short(msg_id);
                 std::cout << "msg_id is " << msg_id << endl;
+                
                 //id非法
+                //msg_id > MAX_LENGTH 比较存在问题？？？待修复
                 if (msg_id > MAX_LENGTH) {
                     std::cout << "invalid msg_id is " << msg_id << endl;
                     _server->ClearSession(_uuid);
@@ -138,36 +140,37 @@ void CSession::AsyncReadLen(std::size_t read_len, std::size_t total_len,
 void CSession::AsyncReadBody(int total_len)
 {
     auto self = shared_from_this();
-    AsyncReadFull(total_len, [self, this, total_len](const boost::system::error_code& ec, std::size_t bytes_transfered) {
-        try {
-            if (ec) {
-                std::cout << "handle read failed, error is " << ec.what() << endl;
-                Close();
-                _server->ClearSession(_uuid);
-                return;
-            }
+    AsyncReadFull(total_len, 
+        [self, this, total_len](const boost::system::error_code& ec, std::size_t bytes_transfered) {
+            try {
+                if (ec) {
+                    std::cout << "handle read failed, error is " << ec.what() << endl;
+                    Close();
+                    _server->ClearSession(_uuid);
+                    return;
+                }
 
-            if (bytes_transfered < total_len) {
-                std::cout << "read length not match, read [" << bytes_transfered << "] , total ["
-                    << total_len << "]" << endl;
-                Close();
-                _server->ClearSession(_uuid);
-                return;
-            }
+                if (bytes_transfered < total_len) {
+                    std::cout << "read length not match, read [" << bytes_transfered << "] , total ["
+                        << total_len << "]" << endl;
+                    Close();
+                    _server->ClearSession(_uuid);
+                    return;
+                }
 
-            memcpy(_recv_msg_node->_data, _data, bytes_transfered);//bytes_transfered 为msg_len
-            _recv_msg_node->_cur_len += bytes_transfered;
-            _recv_msg_node->_data[_recv_msg_node->_total_len] = '\0';
-            cout << "receive data is " << _recv_msg_node->_data << endl;
-            //此处将消息投递到逻辑队列中
-            LogicSystem::GetInstance()->PostMsgToQue(make_shared<LogicNode>(shared_from_this(), _recv_msg_node));
+                memcpy(_recv_msg_node->_data, _data, bytes_transfered);//bytes_transfered 大小为msg_len
+                _recv_msg_node->_cur_len += bytes_transfered;
+                _recv_msg_node->_data[_recv_msg_node->_total_len] = '\0';
+                cout << "receive data is " << _recv_msg_node->_data << endl;
+                //此处将消息投递到逻辑队列中
+                LogicSystem::GetInstance()->PostMsgToQue(make_shared<LogicNode>(self, _recv_msg_node));
             
-            //继续监听头部接受事件
-            AsyncReadHead(HEAD_TOTAL_LEN);
-        }
-        catch (std::exception& e) {
-            std::cout << "Exception code is " << e.what() << endl;
-        }
+                //继续监听头部接受事件
+                AsyncReadHead(HEAD_TOTAL_LEN);
+            }
+            catch (std::exception& e) {
+                std::cout << "Exception code is " << e.what() << endl;
+            }
         });
 }
 
@@ -176,6 +179,7 @@ void CSession::Close() {
     _b_close = true;
 }
 
+//原始字符数组版本
 void CSession::Send(char* msg, short max_length, short msg_id)
 {
     std::lock_guard<std::mutex> lock(_send_lock);
@@ -194,15 +198,39 @@ void CSession::Send(char* msg, short max_length, short msg_id)
     
     //此处换成lambda表达式
     auto self = shared_from_this();
+    //将 buffer中的数据通过 socket 发送到网络对端
     boost::asio::async_write(_socket,boost::asio::buffer(msgnode->_data, msgnode->_total_len), 
-        [this, self](boost::system::error_code ec, std::size_t bytes_transferred) {
-            this->HandleWrite(ec, self);
+        [self](boost::system::error_code ec, std::size_t bytes_transferred) {
+            self->HandleWrite(ec, self);
+        });//异步写操作完成时调用lambda表达式
+}
+
+//std::string版本
+void CSession::Send(std::string msg, short msgid) {
+    std::lock_guard<std::mutex> lock(_send_lock);
+    int send_que_size = _send_que.size();
+    if (send_que_size > MAX_SENDQUE) {
+        std::cout << "session: " << _uuid << " send que fulled, size is " << MAX_SENDQUE << endl;
+        return;
+    }
+
+    _send_que.push(make_shared<SendNode>(msg.c_str(), msg.length(), msgid));
+    if (send_que_size > 0) {
+        return;
+    }
+    auto& msgnode = _send_que.front();
+    //此处换成lambda表达式
+    auto self = shared_from_this();
+    boost::asio::async_write(_socket, boost::asio::buffer(msgnode->_data, msgnode->_total_len),
+        [self](boost::system::error_code ec, std::size_t bytes_transferred) {
+            self->HandleWrite(ec, self);
         });//异步写操作完成时调用lambda表达式
 }
 
 void CSession::HandleWrite(const boost::system::error_code& error, std::shared_ptr<CSession> shared_self) {
     //增加异常处理
     try {
+        //无错
         if (!error) {
             std::lock_guard<std::mutex> lock(_send_lock);
             //cout << "send data " << _send_que.front()->_data+HEAD_LENGTH << endl;
