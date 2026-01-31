@@ -1,5 +1,10 @@
 #pragma once
 #include <functional>
+#include <mutex>
+#include <condition_variable>
+#include <queue>
+#include <chrono>
+#include "data.h"
 
 
 enum ErrorCodes {
@@ -46,4 +51,5 @@ private:
 
 enum MSG_IDS {
 	MSG_CHAT_LOGIN = 1005, //用户登陆
+	MSG_CHAT_LOGIN_RSP = 1006, //用户登陆回包
 };

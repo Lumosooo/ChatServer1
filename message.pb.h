@@ -999,26 +999,10 @@ class LoginRsp PROTOBUF_FINAL :
   // accessors -------------------------------------------------------
 
   enum : int {
-    kUidFieldNumber = 2,
     kTokenFieldNumber = 3,
     kErrorFieldNumber = 1,
+    kUidFieldNumber = 2,
   };
-  // string uid = 2;
-  void clear_uid();
-  const std::string& uid() const;
-  void set_uid(const std::string& value);
-  void set_uid(std::string&& value);
-  void set_uid(const char* value);
-  void set_uid(const char* value, size_t size);
-  std::string* mutable_uid();
-  std::string* release_uid();
-  void set_allocated_uid(std::string* uid);
-  private:
-  const std::string& _internal_uid() const;
-  void _internal_set_uid(const std::string& value);
-  std::string* _internal_mutable_uid();
-  public:
-
   // string token = 3;
   void clear_token();
   const std::string& token() const;
@@ -1044,6 +1028,15 @@ class LoginRsp PROTOBUF_FINAL :
   void _internal_set_error(::PROTOBUF_NAMESPACE_ID::int32 value);
   public:
 
+  // int32 uid = 2;
+  void clear_uid();
+  ::PROTOBUF_NAMESPACE_ID::int32 uid() const;
+  void set_uid(::PROTOBUF_NAMESPACE_ID::int32 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::int32 _internal_uid() const;
+  void _internal_set_uid(::PROTOBUF_NAMESPACE_ID::int32 value);
+  public:
+
   // @@protoc_insertion_point(class_scope:message.LoginRsp)
  private:
   class _Internal;
@@ -1051,9 +1044,9 @@ class LoginRsp PROTOBUF_FINAL :
   template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
-  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr uid_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr token_;
   ::PROTOBUF_NAMESPACE_ID::int32 error_;
+  ::PROTOBUF_NAMESPACE_ID::int32 uid_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_message_2eproto;
 };
@@ -1622,66 +1615,24 @@ inline void LoginRsp::set_error(::PROTOBUF_NAMESPACE_ID::int32 value) {
   // @@protoc_insertion_point(field_set:message.LoginRsp.error)
 }
 
-// string uid = 2;
+// int32 uid = 2;
 inline void LoginRsp::clear_uid() {
-  uid_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  uid_ = 0;
 }
-inline const std::string& LoginRsp::uid() const {
+inline ::PROTOBUF_NAMESPACE_ID::int32 LoginRsp::_internal_uid() const {
+  return uid_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::int32 LoginRsp::uid() const {
   // @@protoc_insertion_point(field_get:message.LoginRsp.uid)
   return _internal_uid();
 }
-inline void LoginRsp::set_uid(const std::string& value) {
+inline void LoginRsp::_internal_set_uid(::PROTOBUF_NAMESPACE_ID::int32 value) {
+  
+  uid_ = value;
+}
+inline void LoginRsp::set_uid(::PROTOBUF_NAMESPACE_ID::int32 value) {
   _internal_set_uid(value);
   // @@protoc_insertion_point(field_set:message.LoginRsp.uid)
-}
-inline std::string* LoginRsp::mutable_uid() {
-  // @@protoc_insertion_point(field_mutable:message.LoginRsp.uid)
-  return _internal_mutable_uid();
-}
-inline const std::string& LoginRsp::_internal_uid() const {
-  return uid_.Get();
-}
-inline void LoginRsp::_internal_set_uid(const std::string& value) {
-  
-  uid_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value, GetArena());
-}
-inline void LoginRsp::set_uid(std::string&& value) {
-  
-  uid_.Set(
-    &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::move(value), GetArena());
-  // @@protoc_insertion_point(field_set_rvalue:message.LoginRsp.uid)
-}
-inline void LoginRsp::set_uid(const char* value) {
-  GOOGLE_DCHECK(value != nullptr);
-  
-  uid_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(value),
-              GetArena());
-  // @@protoc_insertion_point(field_set_char:message.LoginRsp.uid)
-}
-inline void LoginRsp::set_uid(const char* value,
-    size_t size) {
-  
-  uid_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(
-      reinterpret_cast<const char*>(value), size), GetArena());
-  // @@protoc_insertion_point(field_set_pointer:message.LoginRsp.uid)
-}
-inline std::string* LoginRsp::_internal_mutable_uid() {
-  
-  return uid_.Mutable(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-}
-inline std::string* LoginRsp::release_uid() {
-  // @@protoc_insertion_point(field_release:message.LoginRsp.uid)
-  return uid_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-}
-inline void LoginRsp::set_allocated_uid(std::string* uid) {
-  if (uid != nullptr) {
-    
-  } else {
-    
-  }
-  uid_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), uid,
-      GetArena());
-  // @@protoc_insertion_point(field_set_allocated:message.LoginRsp.uid)
 }
 
 // string token = 3;

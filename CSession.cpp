@@ -118,7 +118,7 @@ void CSession::AsyncReadLen(std::size_t read_len, std::size_t total_len,
     // boost::asio::buffer(数据指针, 数据长度)
     _socket.async_read_some(boost::asio::buffer(_data + read_len, total_len - read_len),
         [read_len, total_len, handler, self](const boost::system::error_code& ec, std::size_t  bytesTransfered) {
-            // bytesTransfered   async_read_some操作返回的实际读取字节数
+            // bytesTransfered  本次 async_read_some实际读取的字节数 总是 ≤ buffer 的大小
             if (ec) {
                 // 出现错误，调用回调函数
                 handler(ec, read_len + bytesTransfered);
@@ -194,6 +194,8 @@ void CSession::Send(char* msg, short max_length, short msg_id)
     {
         return;
     }
+
+    //当队列为空
     auto& msgnode = _send_que.front();
     
     //此处换成lambda表达式

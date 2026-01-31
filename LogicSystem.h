@@ -11,6 +11,7 @@
 #include <json/reader.h>
 #include <unordered_map>
 #include "data.h"
+#include "MysqlMgr.h"
 
 typedef  function<void(shared_ptr<CSession>, const short& msg_id, const string& msg_data)> FunCallBack;
 
