@@ -138,9 +138,9 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
 
 //向Redis中设置键值对
 bool RedisMgr::Set(const std::string& key, const std::string& value) {
-    std::cout << "con_pool_->getConnection() is working;" << std::endl;
+    //std::cout << "con_pool_->getConnection() is working;" << std::endl;
     auto connect = con_pool_->getConnection();
-    std::cout << "con_pool_->getConnection() is over;" << std::endl;
+    //std::cout << "con_pool_->getConnection() is over;" << std::endl;
 
     if (connect == nullptr) {
         std::cout << "Redis连接池 Get错误" << std::endl;
