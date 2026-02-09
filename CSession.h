@@ -12,13 +12,15 @@ using boost::asio::ip::tcp;
 class CServer;
 
 
-class CSession:public std::enable_shared_from_this<CSession>
+class CSession :public std::enable_shared_from_this<CSession>
 {
 public:
     CSession(boost::asio::io_context& io_context, CServer* server);
     ~CSession();
     tcp::socket& GetSocket();
-    std::string& GetUuid();
+    std::string& GetSessionId();
+    void SetUserId(int uid);
+    int GetUserId();
     void Start();
     void AsyncReadHead(int toatl_len);
     void AsyncReadBody(int total_len);
@@ -31,7 +33,7 @@ private:
     void AsyncReadLen(std::size_t read_len, std::size_t total_len, std::function<void(const boost::system::error_code&, std::size_t)> handler);
     void HandleWrite(const boost::system::error_code& error, std::shared_ptr<CSession> shared_self);
     tcp::socket _socket;
-    std::string _uuid;
+    std::string _session_id;
     CServer* _server;
     char _data[MAX_LENGTH];
     bool _b_close;
@@ -42,6 +44,7 @@ private:
     std::shared_ptr<MsgNode> _recv_head_node;
     //收到的消息结构
     std::shared_ptr<RecvNode> _recv_msg_node;
+    int user_uid;
 };
 
 class LogicNode {

@@ -1,6 +1,7 @@
 #include "CServer.h"
 #include <iostream>
 #include "AsioIOServicePool.h"
+#include "UserMgr.h"
 
 using namespace std;
 using boost::asio::ip::tcp;
@@ -17,10 +18,17 @@ CServer::~CServer()
     cout << "CServer destruct listen on port:" << endl;
 }
 
-void CServer::ClearSession(std::string uuid)
+void CServer::ClearSession(std::string session_id)
 {
-    lock_guard<mutex> lock(_mutex);
-    _sessions.erase(uuid);
+    if (_sessions.find(session_id) != _sessions.end())
+    {
+        UserMgr::GetInstance()->RmvUserSession(_sessions[session_id]->GetUserId(),session_id);
+    }
+
+    {
+        lock_guard<mutex> lock(_mutex);
+        _sessions.erase(session_id);
+    }
 }
 
 void CServer::HandlAccept(std::shared_ptr<CSession> new_session, const boost::system::error_code& error)
@@ -29,7 +37,7 @@ void CServer::HandlAccept(std::shared_ptr<CSession> new_session, const boost::sy
     {
         new_session->Start();
         lock_guard<mutex> lock(_mutex);
-        _sessions.insert(make_pair(new_session->GetUuid(), new_session));
+        _sessions.insert(make_pair(new_session->GetSessionId(), new_session));
     }
     else {
         cout << "Session accept failed,error is " << error.what() << endl;
