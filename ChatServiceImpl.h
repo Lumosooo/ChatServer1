@@ -12,8 +12,8 @@ using grpc::Status;
 using message::AddFriendReq;
 using message::AddFriendRsp;
 
-using message::RplyFriendReq;
-using message::RplyFriendRsp;
+using message::AuthFriendReq;
+using message::AuthFriendRsp;
 
 using message::ChatService;
 using message::TextChatMsgReq;
@@ -24,18 +24,18 @@ class ChatServiceImpl final:public ChatService::Service
 {
 public:
 	ChatServiceImpl();
-	Status NotifyAddFriend(ServerContext* context, 
-		const AddFriendReq* request, AddFriendRsp* response) override;
+	Status NotifyAddFriend(ServerContext* context, const AddFriendReq* request,
+		AddFriendRsp* reply) override;
 
-	Status RplyAddFriend(ServerContext* context, 
-		const RplyFriendReq* request, RplyFriendRsp* response) override;
+	Status NotifyAuthFriend(ServerContext* context,
+		const AuthFriendReq* request, AuthFriendRsp* response) override;
 
-	Status NotifyTextChatMsg(ServerContext* context,
+	Status NotifyTextChatMsg(::grpc::ServerContext* context,
 		const TextChatMsgReq* request, TextChatMsgRsp* response) override;
 
 	bool GetBaseInfo(std::string base_key, int uid, std::shared_ptr<UserInfo>& userinfo);
 
-	//void RegisterServer(std::shared_ptr<CServer> pServer);
+	void RegisterServer(std::shared_ptr<CServer> pServer);
 private:
 	std::shared_ptr<CServer> _p_server;
 };
