@@ -48,6 +48,7 @@ Status ChatServiceImpl::NotifyAddFriend(ServerContext* context, const AddFriendR
 
 Status ChatServiceImpl::NotifyAuthFriend(ServerContext* context, const AuthFriendReq* request,
 	AuthFriendRsp* reply) {
+	cout << "ChatServiceImpl::NotifyAuthFriend is working" << endl;
 	//查找用户是否在本服务器
 	auto touid = request->touid();
 	auto fromuid = request->fromuid();
@@ -61,6 +62,7 @@ Status ChatServiceImpl::NotifyAuthFriend(ServerContext* context, const AuthFrien
 
 	//用户不在内存中则直接返回
 	if (session == nullptr) {
+		std::cout << "用户不在内存" << std::endl;
 		return Status::OK;
 	}
 
@@ -85,6 +87,7 @@ Status ChatServiceImpl::NotifyAuthFriend(ServerContext* context, const AuthFrien
 
 	std::string return_str = rtvalue.toStyledString();
 
+	std::cout << std::endl << "session->Send(return_str, ID_NOTIFY_AUTH_FRIEND_REQ)" << std::endl;
 	session->Send(return_str, ID_NOTIFY_AUTH_FRIEND_REQ);
 	return Status::OK;
 }

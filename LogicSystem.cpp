@@ -87,17 +87,14 @@ void LogicSystem::RegisterCallBacks() {
 		[this](shared_ptr<CSession> session, const short& msg_id, const string& msg_data) {
 		this->AddFriendApply(session, msg_id, msg_data);
 		};
-
 	_fun_callbacks[ID_AUTH_FRIEND_REQ] =
 		[this](shared_ptr<CSession> session, const short& msg_id, const string& msg_data) {
 		this->AuthFriendApply(session, msg_id, msg_data);
 		};
-	//_fun_callbacks[ID_AUTH_FRIEND_REQ] = std::bind(&LogicSystem::AuthFriendApply, this,
-		//placeholders::_1, placeholders::_2, placeholders::_3);
-
-	//_fun_callbacks[ID_TEXT_CHAT_MSG_REQ] = std::bind(&LogicSystem::DealChatTextMsg, this,
-		//placeholders::_1, placeholders::_2, placeholders::_3);
-
+	_fun_callbacks[ID_TEXT_CHAT_MSG_REQ] =
+		[this](shared_ptr<CSession> session, const short& msg_id, const string& msg_data) {
+		this->DealChatTextMsg(session, msg_id, msg_data);
+		};
 }
 
 void LogicSystem::LoginHandler(shared_ptr<CSession> session, const short& msg_id, const string& msg_data) {
@@ -249,6 +246,7 @@ void LogicSystem::AddFriendApply(std::shared_ptr<CSession> session, const short&
 	auto to_ip_key = USERIPPREFIX + to_str;
 	std::string to_ip_value = "";
 	bool b_ip = RedisMgr::GetInstance()->Get(to_ip_key, to_ip_value);
+	cout << "to_ip_value = " << to_ip_value << endl;
 	if (!b_ip) {
 		return;
 	}
@@ -282,7 +280,6 @@ void LogicSystem::AddFriendApply(std::shared_ptr<CSession> session, const short&
 		return;
 	}
 
-
 	AddFriendReq add_req;
 	add_req.set_applyuid(uid);
 	add_req.set_touid(touid);
@@ -299,15 +296,16 @@ void LogicSystem::AddFriendApply(std::shared_ptr<CSession> session, const short&
 
 }
 
-void LogicSystem::AuthFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const string& msg_data) {
-
+void LogicSystem::AuthFriendApply(std::shared_ptr<CSession> session, 
+	const short& msg_id, const string& msg_data) 
+{
 	Json::Reader reader;
 	Json::Value root;
 	reader.parse(msg_data, root);
 
 	auto uid = root["fromuid"].asInt();
 	auto touid = root["touid"].asInt();
-	auto back_name = root["back"].asString();
+	auto remarkname = root["remarkname"].asString();
 	std::cout << "from " << uid << " auth friend to " << touid << std::endl;
 
 	Json::Value  rtvalue;
@@ -337,7 +335,7 @@ void LogicSystem::AuthFriendApply(std::shared_ptr<CSession> session, const short
 	MysqlMgr::GetInstance()->AuthFriendApply(uid, touid);
 
 	//更新数据库添加好友
-	MysqlMgr::GetInstance()->AddFriend(uid, touid, back_name);
+	MysqlMgr::GetInstance()->AddFriend(uid, touid, remarkname);
 
 	//查询redis 查找touid对应的server ip
 	auto to_str = std::to_string(touid);
@@ -345,6 +343,7 @@ void LogicSystem::AuthFriendApply(std::shared_ptr<CSession> session, const short
 	std::string to_ip_value = "";
 	bool b_ip = RedisMgr::GetInstance()->Get(to_ip_key, to_ip_value);
 	if (!b_ip) {
+		cout << "redis错误" << endl;
 		return;
 	}
 
@@ -352,6 +351,7 @@ void LogicSystem::AuthFriendApply(std::shared_ptr<CSession> session, const short
 	auto self_name = cfg["SelfServer"]["Name"];
 	//直接通知对方有认证通过消息
 	if (to_ip_value == self_name) {
+		cout << "to_ip_value == self_name" << endl;
 		auto session = UserMgr::GetInstance()->GetSession(touid);
 		if (session) {
 			//在内存中则直接发送通知对方
@@ -380,12 +380,12 @@ void LogicSystem::AuthFriendApply(std::shared_ptr<CSession> session, const short
 		return;
 	}
 
-
 	AuthFriendReq auth_req;
 	auth_req.set_fromuid(uid);
 	auth_req.set_touid(touid);
 
 	//发送通知
+	std::cout << std::endl << "ChatGrpcClient::GetInstance()->NotifyAuthFriend" << std::endl;
 	ChatGrpcClient::GetInstance()->NotifyAuthFriend(to_ip_value, auth_req);
 }
 
@@ -475,7 +475,8 @@ bool LogicSystem::GetBaseInfo(std::string base_key, int uid, std::shared_ptr<Use
 		std::cout << "user login uid is  " << userinfo->uid << " name is "
 			<< userinfo->name << " pwd is " << userinfo->pwd << " email is " << userinfo->email << endl;
 	}
-	else {
+	else 
+	{
 		//redis中没有则查询mysql
 		//查询数据库
 		std::shared_ptr<UserInfo> user_info = nullptr;

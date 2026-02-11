@@ -74,6 +74,7 @@ AuthFriendRsp ChatGrpcClient::NotifyAuthFriend(std::string server_ip, const Auth
 
 	auto find_iter = _pools.find(server_ip);
 	if (find_iter == _pools.end()) {
+		cout << "find_iterΪnullptr,server_ipΪ "<< server_ip<<endl;
 		return rsp;
 	}
 
@@ -81,6 +82,7 @@ AuthFriendRsp ChatGrpcClient::NotifyAuthFriend(std::string server_ip, const Auth
 	ClientContext context;
 	auto stub = pool->getConnection();
 	Status status = stub->NotifyAuthFriend(&context, req, &rsp);
+	cout << "stub->NotifyAuthFriend is over" << endl;
 	Defer defercon([&stub, this, &pool]() {
 		pool->returnConnection(std::move(stub));
 		});

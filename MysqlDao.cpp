@@ -161,7 +161,7 @@ bool MysqlDao::AddFriendApply(const int& from, const int& to)
     if (con == nullptr) {
         return false;
     }
-
+    std::cout << std::endl << "MysqlDao::AddFriendApply is working" << std::endl;
     Defer defer([this, &con]() {
         pool_->returnConnection(std::move(con));
         });
@@ -196,6 +196,8 @@ bool MysqlDao::AuthFriendApply(const int& from, const int& to) {
         return false;
     }
 
+    std::cout << std::endl << "MysqlDao::AuthFriendApply is working" << std::endl;
+
     Defer defer([this, &con]() {
         pool_->returnConnection(std::move(con));
         });
@@ -226,11 +228,13 @@ bool MysqlDao::AuthFriendApply(const int& from, const int& to) {
 }
 
 
-bool MysqlDao::AddFriend(const int& from, const int& to, std::string back_name) {
+bool MysqlDao::AddFriend(const int& from, const int& to, std::string remark_name) {
     auto con = pool_->getConnection();
     if (con == nullptr) {
         return false;
     }
+
+    std::cout << std::endl << "MysqlDao::AddFriend is working" << std::endl;
 
     Defer defer([this, &con]() {
         pool_->returnConnection(std::move(con));
@@ -242,13 +246,13 @@ bool MysqlDao::AddFriend(const int& from, const int& to, std::string back_name) 
         con->_con->setAutoCommit(false);
 
         // 准备第一个SQL语句, 插入认证方好友数据
-        std::unique_ptr<sql::PreparedStatement> pstmt(con->_con->prepareStatement("INSERT IGNORE INTO friend(self_id, friend_id, back) "
+        std::unique_ptr<sql::PreparedStatement> pstmt(con->_con->prepareStatement("INSERT IGNORE INTO friend(self_id, friend_id, remarkname) "
             "VALUES (?, ?, ?) "
         ));
         //反过来的申请时from，验证时to
         pstmt->setInt(1, from); // from id
         pstmt->setInt(2, to);
-        pstmt->setString(3, back_name);
+        pstmt->setString(3, remark_name);
         // 执行更新
         int rowAffected = pstmt->executeUpdate();
         if (rowAffected < 0) {
@@ -257,7 +261,7 @@ bool MysqlDao::AddFriend(const int& from, const int& to, std::string back_name) 
         }
 
         //准备第二个SQL语句，插入申请方好友数据
-        std::unique_ptr<sql::PreparedStatement> pstmt2(con->_con->prepareStatement("INSERT IGNORE INTO friend(self_id, friend_id, back) "
+        std::unique_ptr<sql::PreparedStatement> pstmt2(con->_con->prepareStatement("INSERT IGNORE INTO friend(self_id, friend_id, remarkname) "
             "VALUES (?, ?, ?) "
         ));
         //反过来的申请时from，验证时to
@@ -318,6 +322,10 @@ std::shared_ptr<UserInfo> MysqlDao::GetUser(int uid)
             user_ptr->pwd = res->getString("pwd");
             user_ptr->email = res->getString("email");
             user_ptr->name = res->getString("name");
+            user_ptr->nick = res->getString("nick");
+            user_ptr->desc = res->getString("desc");
+            user_ptr->sex = res->getInt("sex");
+            user_ptr->icon = res->getString("icon");
             user_ptr->uid = uid;
             break;
         }
@@ -437,14 +445,14 @@ bool MysqlDao::GetFriendList(int self_id, std::vector<std::shared_ptr<UserInfo> 
         // 遍历结果集
         while (res->next()) {
             auto friend_id = res->getInt("friend_id");
-            auto back = res->getString("back");
+            auto remarkname = res->getString("remarkname");
             //再一次查询friend_id对应的信息
             auto user_info = GetUser(friend_id);
             if (user_info == nullptr) {
                 continue;
             }
 
-            user_info->back = user_info->name;
+            user_info->remarkname = user_info->name;
             user_info_list.push_back(user_info);
         }
         return true;

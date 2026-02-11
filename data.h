@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 struct UserInfo {
-	UserInfo() :name(""), pwd(""), uid(0), email(""), nick(""), desc(""), sex(0), icon(""), back("") {}
+	UserInfo() :name(""), pwd(""), uid(0), email(""), nick(""), desc(""), sex(0), icon(""), remarkname("") {}
 	std::string name;
 	std::string pwd;
 	int uid;
@@ -10,7 +10,7 @@ struct UserInfo {
 	std::string desc;
 	int sex;
 	std::string icon;
-	std::string back;
+	std::string remarkname;
 };
 
 struct ApplyInfo {
